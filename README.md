@@ -20,15 +20,26 @@ ssh-keygen -t ed25519 -f "$HOME/.ssh/termux-bridge-ed25519" -C termux-bridge
 
 생성된 파일 중 **`termux-bridge-ed25519.pub`만** 신뢰하는 방법으로 공기계에 옮겨 Termux 홈에 `client.pub`로 둡니다. 확장자 없는 개인키는 PC에만 보관하고, 채팅이나 GitHub에 보내지 마세요.
 
+## 사용하는 사람마다 입력할 값
+
+| 값 | 어디서 확인하나요? |
+| --- | --- |
+| SSH 공개키 | 각 사용자가 자기 PC에서 새로 생성한 `client.pub` |
+| 폰 주소 | 자기 폰의 Wi-Fi 상세 화면 또는 Tailscale 앱의 IPv4 |
+| Termux 사용자명 | 자기 폰의 Termux에서 실행한 `whoami` 결과 |
+| 호스트 키 지문 | 자기 폰에서 설치가 끝날 때 표시되는 지문 |
+
+다른 사람의 값은 복사하지 마세요. 아래 IP와 사용자명은 예시입니다. 실제 키·주소·설정은 각 기기에만 저장되며, 배포 파일에는 포함하지 않습니다.
+
 ## 2. 공기계에서 설치하고 서버 켜기
 
 [공식 Termux 설치 안내](https://github.com/termux/termux-app#installation)를 따르세요. 우선 PC와 공기계를 같은 신뢰할 수 있는 Wi-Fi에 연결하고, 폰 Wi-Fi 상세 화면에서 폰의 IPv4를 확인합니다.
 
+프로젝트 ZIP을 받았다면 풀고 Termux에서 폴더를 여세요. Git으로 받으려면 자신이 사용하려는 저장소 페이지에서 **Code → HTTPS 주소 복사** 후, Termux에서 `pkg install git`을 하고 `git clone "복사한 HTTPS 주소" termux-ai-bridge`를 실행하세요. 아래 명령은 압축을 푼 폴더 또는 복제한 폴더 안에서 실행합니다.
+
 ```sh
 pkg update
-pkg install git python openssh coreutils
-git clone https://github.com/qkrehgk1-wq/termux-ai-bridge.git
-cd termux-ai-bridge
+pkg install python openssh coreutils
 python setup.py --bind 192.168.1.50 --public-key "$HOME/client.pub"
 whoami
 sshd -D -e -f "$HOME/.termux-ai-bridge/sshd_config"
