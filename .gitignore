@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+id_ed25519*
+host_ed25519*
+authorized_keys
+sshd_config
+*.log
+.termux-ai-bridge/
