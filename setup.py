@@ -77,6 +77,35 @@ LoginGraceTime 15
 ForceCommand {interpreter} -I {base}/runner.py
 """
 
+class SetupFailure(Exception):
+    def __init__(self, clean):
+        self.clean = clean
+
+def provision(root, data, key, tools):
+    """Remove only this attempt's artifacts on a handled failure."""
+    root.mkdir(mode=0o700)
+    try:
+        shutil.copyfile(Path(__file__).resolve().with_name("runner.py"), root / "runner.py")
+        (root / "authorized_keys").write_text("restrict " + key + "\n", encoding="ascii")
+        (root / "sshd_config").write_text(data, encoding="ascii")
+        subprocess.run([tools["ssh-keygen"], "-q", "-t", "ed25519", "-N", "",
+                        "-f", root / "host_ed25519"], check=True, timeout=15)
+        subprocess.run([tools["sshd"], "-t", "-f", root / "sshd_config"], check=True, timeout=10)
+        fingerprint = subprocess.check_output([tools["ssh-keygen"], "-lf", root / "host_ed25519.pub"],
+                                              text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError, KeyboardInterrupt) as exc:
+        for name in ("runner.py", "authorized_keys", "sshd_config", "host_ed25519", "host_ed25519.pub"):
+            try:
+                (root / name).unlink(missing_ok=True)
+            except OSError:
+                pass
+        try:
+            root.rmdir()
+        except OSError:
+            raise SetupFailure(clean=False) from exc
+        raise SetupFailure(clean=True) from exc
+    return fingerprint
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bind", type=private_ipv4, required=True)
@@ -92,22 +121,17 @@ def main():
         owner = subprocess.check_output([tools["whoami"]], text=True, timeout=5).strip()
         data = config(root, Path(sys.executable), owner, args.bind)
         os.umask(0o077)
-        root.mkdir(mode=0o700)
+        fingerprint = provision(root, data, key, tools)
     except FileExistsError:
-        parser.error("dedicated directory already exists; nothing was overwritten")
+        parser.error("전용 폴더가 이미 있습니다. 기존 설치는 덮어쓰지 않았습니다.")
+    except SetupFailure as exc:
+        if exc.clean:
+            parser.exit(1, "설정에 실패했습니다. 새 파일을 정리했습니다. 오류를 확인한 뒤 다시 실행하세요.\n")
+        parser.exit(1, "설정에 실패했습니다. 남은 폴더는 README의 복구 절차에 따라 확인하세요.\n")
     except (OSError, ValueError, binascii.Error, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
-    try:
-        shutil.copyfile(Path(__file__).resolve().with_name("runner.py"), root / "runner.py")
-        (root / "authorized_keys").write_text("restrict " + key + "\n", encoding="ascii")
-        (root / "sshd_config").write_text(data, encoding="ascii")
-        subprocess.run([tools["ssh-keygen"], "-q", "-t", "ed25519", "-N", "",
-                        "-f", root / "host_ed25519"], check=True, timeout=15)
-        subprocess.run([tools["sshd"], "-t", "-f", root / "sshd_config"], check=True, timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        parser.exit(1, "Setup incomplete; no service started. Inspect the new dedicated directory.\n")
-    print("Ready. No service started. Host-key fingerprint:")
-    subprocess.run([tools["ssh-keygen"], "-lf", root / "host_ed25519.pub"], check=True, timeout=5)
+    print("설정 완료. 서버는 시작되지 않았습니다. 호스트 키 지문:")
+    print(fingerprint, end="")
 
 if __name__ == "__main__":
     main()

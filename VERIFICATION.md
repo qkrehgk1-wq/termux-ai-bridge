@@ -1,10 +1,11 @@
-# 0.1.0 release review
+# 0.2.0 검증 범위
 
-**Original:** do not publish or run. It accepted shell strings over HTTP and forwarded the service through a public relay with a built-in example credential. The risks are access with the Termux user's permissions, credential reuse, and unbounded bodies / output capture. Cosmetic changes to the token do not address the interface's privilege.
+| 구분 | 결과 |
+| --- | --- |
+| Linux / Python | 단위 테스트 16개 통과 |
+| Linux / OpenSSH | 실제 루프백 연결로 호스트 지문 고정, `health`·`disk`·`uptime`, 미등록 키·미허용 요청 거절 확인 |
+| 설치 실패 모의 테스트 | `sshd -t` 실패 후 생성물 정리·재시도 확인. 기존 설치와 예상 밖 파일 보존 확인 |
+| 가동시간 오류 모의 테스트 | 커널 시계 실패 시 대체 경로, 빈 값·잘못된 값에 대한 안전한 오류 응답 확인 |
+| 실기기 | Android Termux, Tailscale 외부망, 화면 꺼짐, 재부팅 및 장시간 운용은 미검증 |
 
-**Replacement:** publishable as an experimental private-network tool, not as an audited security product or a production-ready service. The pilot scope is health and disk, no arbitrary command or remote file access. There are no external Python dependencies.
-
-- Linux, Python 3.12: 10 unit tests passed.
-- Linux, OpenSSH: configuration validation and localhost end-to-end smoke passed. Verified pinned host key, both jobs, unknown-job rejection and rejection of a different client key.
-- Not yet tested on a physical Android phone, via private VPN, with sleep/battery restrictions, or from a specific AI product. Before regular use, repeat both accepted jobs plus invalid-job and unknown-key checks on the target device, reboot, and check foreground session behavior. Do not claim unattended 24/7 availability.
-- New release content was built from scratch. No trading, personal file, real keys, remote account, log, or connection settings were imported.
+배터리·로그 조회는 포함하지 않았습니다. Android 단말에서 쓰기 전에는 같은 Wi-Fi에서 세 조회를 확인하고, Tailscale을 쓸 때는 외부망·화면 꺼짐 상태에서 다시 확인하세요. 추가 권한이나 로그 공개를 요구하지 않습니다.

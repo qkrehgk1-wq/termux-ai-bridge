@@ -1,5 +1,7 @@
-# Security policy
+# 보안 정책
 
-This preview assumes the owner controls the device and authorized client. Use a private network, a dedicated key, a verified host fingerprint, and the dedicated configuration. Never expose it through a public relay or reuse a key authorized for normal shell access. Do not add arbitrary command execution.
+이 개발자용 미리보기는 기기 소유자가 공기계와 승인된 클라이언트를 직접 관리한다는 전제입니다. 신뢰할 수 있는 사설망, 전용 Ed25519 키, 검증된 호스트 지문, 전용 SSH 설정을 사용하세요. 공유기에서 포트를 공개하거나 일반 셸용 인증 키를 재사용하지 마세요.
 
-If you discover a flaw, use GitHub's private vulnerability reporting when available. Avoid including real credentials, identifiers or data. If private reporting isn't available, open a minimal issue asking for a private contact, without describing exploit details publicly.
+브리지는 미리 정의한 읽기 전용 작업만 실행합니다. 임의 경로, 셸 명령, 파일 전송, 로그 읽기, 매매 기능은 제공하지 않습니다. 기기 자체가 침해되었거나 네트워크에서 서비스 방해가 발생하는 경우를 막아주는 도구는 아닙니다.
+
+취약점을 발견했다면 저장소에서 비공개 취약점 제보를 사용할 수 있는지 확인하세요. 그 기능이 없다면 공개 이슈에는 재현 상세 없이 비공개 연락 방법만 요청해 주세요. 실제 키·주소·개인정보는 포함하지 마세요.

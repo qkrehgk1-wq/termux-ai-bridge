@@ -43,12 +43,14 @@ for attempt in 1 2 3 4 5; do
     if health="$(ssh "${opts[@]}" -i "$temp/client" "$host" health 2>"$temp/client.log")"; then break; fi
     sleep 0.2
 done
-if [[ "$health" != '{"ok":true,"job":"health","result":{"status":"ok","version":"0.1.0"}}' ]]; then
+if [[ "$health" != '{"ok":true,"job":"health","result":{"status":"ok","version":"0.2.0"}}' ]]; then
     cat "$temp/client.log" "$temp/server.log" >&2
     exit 1
 fi
 ssh "${opts[@]}" -i "$temp/client" "$host" disk |
     python3 -c 'import json, sys; x=json.load(sys.stdin); assert x["ok"] and x["job"]=="disk"'
+ssh "${opts[@]}" -i "$temp/client" "$host" uptime |
+    python3 -c 'import json, sys; x=json.load(sys.stdin); assert x["ok"] and x["result"]["uptime_seconds"]>=0'
 rc=0
 rejected="$(ssh "${opts[@]}" -i "$temp/client" "$host" unknown)" || rc=$?
 test "$rc" -eq 2
@@ -57,4 +59,4 @@ rc=0
 ssh "${opts[@]}" -i "$temp/unrelated" "$host" health 2>"$temp/unrelated.log" || rc=$?
 test "$rc" -eq 255
 grep -Fq 'Permission denied' "$temp/unrelated.log"
-printf 'PASS: pinned host, both jobs, unknown request rejected, unrelated key denied\n'
+printf 'PASS: pinned host, three jobs, unknown request rejected, unrelated key denied\n'
